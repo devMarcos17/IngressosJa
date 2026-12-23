@@ -1,0 +1,15 @@
+{
+    "name": "marcos/backend",
+    "autoload": {
+        "psr-4": {
+            "Marcos\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Marcos",
+            "email": "diasmarcos846@gmail.com"
+        }
+    ],
+    "require": {}
+}
