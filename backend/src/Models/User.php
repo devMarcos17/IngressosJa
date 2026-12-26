@@ -3,6 +3,7 @@
 namespace Marcos\Models;
 
 use DateTimeImmutable;
+use InvalidArgumentException;
 use RuntimeException;
 
 class User
@@ -19,8 +20,12 @@ class User
         //optional
         private ?DateTimeImmutable $createdAt = null,
         private ?int $id = null
-    )
-    {}
+    ) {
+        $this->validateEmail();
+        $this->validateLengthPassword();
+        $this->validateStatus();
+        $this->validateRole();
+    }
 
     public function getName(): string
     {
@@ -64,9 +69,29 @@ class User
 
     public function validateEmail(): void
     {
-        if(!filter_var($this->email, FILTER_VALIDATE_EMAIL)){
-            throw new RuntimeException('The email need be validad');
+        if (!filter_var(trim($this->email), FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException('Invalid email address.');
+        }
+    }
 
+    public function validateLengthPassword(): void
+    {
+        if (!mb_strlen($this->password) < 8) {
+            throw new InvalidArgumentException('The password cannot less than 7 characteres');
+        }
+    }
+
+    public function validateStatus(): void
+    {
+        if (!in_array($this->status, ['active', 'inactive'], true)) {
+            throw new InvalidArgumentException('The status cannot different than active or inactive');
+        }
+    }
+
+    public function validateRole(): void
+    {
+        if (!in_array($this->role, ['user', 'admin'], true)) {
+            throw new InvalidArgumentException('The role cannot different than user or admin');
         }
     }
 }

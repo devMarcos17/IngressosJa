@@ -11,5 +11,7 @@
             "email": "diasmarcos846@gmail.com"
         }
     ],
-    "require": {}
+    "require": {
+        "firebase/php-jwt": "^7.3"
+    }
 }

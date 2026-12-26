@@ -55,4 +55,94 @@ class UserRepository
         }
         return false;
     }
+
+    public function deleteUser(int $id): bool
+    {
+        $query = "DELETE FROM users WHERE id = :id";
+        
+        $stmt = $this->conn->prepare($query);
+
+        $stmt->bindValue(':id', $id);
+
+        return $stmt->execute();
+    }
+
+    public function findById(int $id): bool
+    {
+        $query = "SELECT name, email, telephone WHERE id = :id";
+        $stmt = $this->conn->prepare($query);
+        
+        $stmt->bindValue(':id', $id);
+        $stmt->execute();
+
+         if($stmt->fetch(PDO::FETCH_ASSOC)){
+            return true;
+        }
+        return false;
+    }
+
+    public function updateUser(User $user): bool
+    {
+        $name = $user->getName();
+        $email = $user->getName();
+        $password = $user->getName();
+        $telephone = $user->getName();
+        $id = $user->getId();
+
+        $query = "UPDATE users SET name = :name, 
+        email = :email, 
+        password = :password, 
+        telephone = :telephone 
+        WHERE id = :id";
+        
+        /** @var PDOStatement $stmt */
+        $stmt = $this->conn->prepare($query);
+        
+        $stmt->bindValue(':name', $name);
+        $stmt->bindValue(':email', $email);
+        $stmt->bindValue(':password', $password);
+        $stmt->bindValue(':telephone', $telephone);
+        $stmt->bindValue(':id', $id);
+
+        return $stmt->execute();
+    }
+
+    public function listUserAll(): array
+    {
+        $query = "SELECT id, name, email, telephone, status, role, created_at FROM users LIMIT 15";
+        
+        /** @var PDOStatement $stmt */
+        $stmt = $this->conn->query($query);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function search(string $search): array
+    {
+        $query = "SELECT name, email, telephone, status, role, created_at 
+        FROM users 
+        WHERE id = :id 
+        OR name LIKE :name 
+        OR email LIKE :email";
+
+        /** @var PDOStatement $stmt */
+        $stmt = $this->conn->prepare($query);
+        
+        $stmt->bindValue(':search', $search);
+
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function filterUserByStatus(string $status): bool
+    {
+        $query = "SELECT id, name, email, role, created_at WHERE status = :status";
+
+        /** @var PDOStatement $stmt */
+        $stmt = $this->conn->prepare($query);
+        $stmt->bindValue(':status', $status);
+        
+        return $stmt->execute();
+    }
 }
